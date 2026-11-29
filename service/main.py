@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from models import CardIn, CardOut
 import itertools
 
@@ -19,3 +19,11 @@ def create_card(card: CardIn) -> CardOut:
 def list_cards() -> list[CardOut]:
     return cards
 
+
+@app.get("/cards/{card_id}")
+def get_card(card_id: int) -> CardOut:
+    card = next((c for c in cards if c.id == card_id), None)
+    if card is None:
+        raise HTTPException(status_code=404, detail="Card not found")
+    
+    return card

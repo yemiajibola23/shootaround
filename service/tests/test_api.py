@@ -37,3 +37,19 @@ def test_post_card_assigns_unique_ids():
     assert "id" in r1_body
     assert "id" in r2_body
     assert r1_body["id"] != r2_body["id"]
+
+
+def test_get_card_by_id_returns_the_card():
+    client.post("/cards", json=valid_card_data())
+
+    res = client.get('/cards/1')
+
+    assert res.status_code == 200
+    assert "id" in res.json()
+    assert res.json() == {**valid_card_data(), "id": 1}
+
+def test_get_card_by_id_returns_404_when_missing():
+    res = client.get('/cards/99')
+
+    assert res.status_code == 404
+    assert res.json()["detail"] == "Card not found"
