@@ -24,7 +24,7 @@ def test_get_cards_returns_posted_cards():
 
     res = client.get("/cards")
     assert res.status_code == 200
-    assert res.json() == [valid_card_data()]
+    assert res.json() == [{**valid_card_data(), "id": 1}]
 
 
 def test_post_card_assigns_unique_ids():

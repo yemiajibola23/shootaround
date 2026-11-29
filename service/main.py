@@ -3,7 +3,7 @@ from models import CardIn, CardOut
 import itertools
 
 app = FastAPI()
-cards: list[CardIn] = []  # in-memory storage, shared by both routes
+cards: list[CardOut] = []  # in-memory storage, shared by both routes
 counter = itertools.count(1)
 
 @app.post("/cards")
@@ -16,6 +16,6 @@ def create_card(card: CardIn) -> CardOut:
     return card_out
 
 @app.get("/cards")
-def list_cards() -> list[CardIn]:
+def list_cards() -> list[CardOut]:
     return cards
 
