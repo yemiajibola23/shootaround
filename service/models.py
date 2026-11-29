@@ -24,3 +24,5 @@ class CardIn(BaseModel):
     prompt: str
     answer: str
     source: CardSource = CardSource.manual
+class CardOut(CardIn):
+    id: int

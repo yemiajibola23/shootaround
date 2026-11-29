@@ -1,18 +1,29 @@
-from fastapi import FastAPI
-from models import CardIn
+from fastapi import FastAPI, HTTPException
+from models import CardIn, CardOut
+import itertools
 
 app = FastAPI()
-cards: list[CardIn] = []
+cards: list[CardOut] = []  # in-memory storage, shared by both routes
+counter = itertools.count(1)
 
 @app.post("/cards")
-def create_card(card: CardIn) -> CardIn:
-    cards.append(card)
-    return card
+def create_card(card: CardIn) -> CardOut:
+    # 1. Build a CardOut from card's fields plus the next id
+    card_dict = {**card.model_dump(), "id": next(counter)}
+    card_out = CardOut.model_validate(card_dict)
+    # 2. Store it and return it
+    cards.append(card_out)
+    return card_out
 
-# Storage: a module-level list of CardIn, shared by both routes
-# create_card: also append the card to the list
-# GET /cards: return every stored card
 @app.get("/cards")
-def list_cards() -> list[CardIn]:
+def list_cards() -> list[CardOut]:
     return cards
 
+
+@app.get("/cards/{card_id}")
+def get_card(card_id: int) -> CardOut:
+    card = next((c for c in cards if c.id == card_id), None)
+    if card is None:
+        raise HTTPException(status_code=404, detail="Card not found")
+    
+    return card
